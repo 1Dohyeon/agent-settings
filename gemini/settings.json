@@ -7,7 +7,12 @@
       "command(regex:git -C .* (status|log|diff|show|fetch|rev-parse|ls-remote|ls-tree|ls-files|add|commit|push))",
       "command(regex:git worktree list)",
       "command(regex:git -C .* worktree list)",
-      "command(regex:(echo|grep|head|tail|wc|ls))",
+      "command(echo)",
+      "command(grep)",
+      "command(head)",
+      "command(tail)",
+      "command(wc)",
+      "command(ls)",
       "command(regex:gh (pr|issue|run|repo|release) (view|list|diff|checks|status))",
       "command(gh pr create)",
       "command(belloga)"
