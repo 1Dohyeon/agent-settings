@@ -1,7 +1,6 @@
 ---
 name: save-docs
-description: 'plans와 worklog 저장소의 현재 상태를 커밋하고 push한다. 세션 종료 훅이 돌지 않았을 때 수동으로 쓴다. 예: "/save-docs"'
-disable-model-invocation: true
+description: 'plans와 worklog 저장소의 현재 상태를 커밋하고 push한다. 사용자가 문서 저장이나 push를 요청할 때만 쓴다. 예: "/save-docs", "save-docs 해줘", "plans 푸시해줘"'
 allowed-tools: Bash(sh:*)
 ---
 
