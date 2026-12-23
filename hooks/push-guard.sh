@@ -38,7 +38,10 @@ json_esc() {
 decide() {
     decided=1
     if [ "$mode" = "gemini" ]; then
-        printf '{"decision":"%s","reason":"%s"}' "$1" "$(json_esc "$2")"
+        # Gemini의 ask는 항상 허용 규칙을 따라서 git push가 허용돼 있으면 묻지 않으므로 force_ask로 낸다.
+        d=$1
+        [ "$d" = ask ] && d=force_ask
+        printf '{"decision":"%s","reason":"%s"}' "$d" "$(json_esc "$2")"
     else
         printf '{"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"%s","permissionDecisionReason":"%s"}}' "$1" "$(json_esc "$2")"
     fi
