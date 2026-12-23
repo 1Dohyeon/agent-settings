@@ -3,7 +3,9 @@
   "enableTerminalSandbox": true,
   "permissions": {
     "allow": [
-      "command(git)",
+      "command(git add)",
+      "command(git commit)",
+      "command(git push)",
       "command(gh pr create)",
       "command(belloga)"
     ],
@@ -11,5 +13,26 @@
       "command(rm -rf)",
       "command(sudo)"
     ]
-  }
+  },
+  "trustedWorkspaces": [
+    "/Users/dohyeon/agy-first",
+    "/private/tmp/agyspike.5qp6O7/wsA",
+    "/private/tmp/agyspike.FDlDNh/wsA",
+    "/private/tmp/agyclose 닫기/ws A",
+    "/private/tmp/agyclose 닫기/ws B",
+    "/private/tmp/agyclose 닫기/e2e/run GR3dQl/mate/시험이",
+    "/private/tmp/agyclose 닫기/e2e/run prUmOK/mate/시험이",
+    "/private/tmp/agyquit 종료/ws",
+    "/private/tmp/agyquit 종료/e2e/run KCKqFJ/mate/quitter",
+    "/Users/dohyeon/.belloga-dev/mate/gemcheck",
+    "/private/tmp/agyh.cJdpAs/mate/Tester",
+    "/private/tmp/agyh.S5ZdjE/mate/Tester",
+    "/private/tmp/agyh.NlmPfA/mate/Tester",
+    "/private/tmp/agyh.qjdmmN/mate/Tester",
+    "/private/tmp/agyh.8SjjfP/mate/Tester",
+    "/private/tmp/agyh.fZbot8/mate/Tester",
+    "/Users/dohyeon/.belloga/mate/집돌이",
+    "/Users/dohyeon/.belloga/mate/잼미니",
+    "/private/tmp/agyquota.1kkwVY/ws"
+  ]
 }
