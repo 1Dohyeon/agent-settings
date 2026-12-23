@@ -37,6 +37,16 @@
             "timeout": 10
           }
         ]
+      },
+      {
+        "matcher": "run_command|read_file|view_file|grep_search",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "sh ~/.gemini/config/hooks/env-guard.sh --gemini",
+            "timeout": 10
+          }
+        ]
       }
     ]
   }
