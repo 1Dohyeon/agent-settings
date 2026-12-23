@@ -1,10 +1,15 @@
 {
+  "agentMode": "auto",
+  "enableTerminalSandbox": true,
   "permissions": {
     "allow": [
-      "command(git add)",
-      "command(git commit)",
-      "command(git push)",
-      "command(gh pr create)"
+      "command(git)",
+      "command(gh pr create)",
+      "command(belloga)"
+    ],
+    "ask": [
+      "command(rm -rf)",
+      "command(sudo)"
     ]
   }
 }
