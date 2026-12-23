@@ -3,9 +3,10 @@
   "enableTerminalSandbox": true,
   "permissions": {
     "allow": [
-      "command(git add)",
-      "command(git commit)",
-      "command(git push)",
+      "command(regex:git (status|log|diff|show|fetch|rev-parse|ls-remote|add|commit|push))",
+      "command(regex:git -C .* (status|log|diff|show|fetch|rev-parse|ls-remote|add|commit|push))",
+      "command(regex:git worktree list)",
+      "command(regex:git -C .* worktree list)",
       "command(gh pr create)",
       "command(belloga)"
     ],
