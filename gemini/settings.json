@@ -3,10 +3,11 @@
   "enableTerminalSandbox": true,
   "permissions": {
     "allow": [
-      "command(regex:git (status|log|diff|show|fetch|rev-parse|ls-remote|add|commit|push))",
-      "command(regex:git -C .* (status|log|diff|show|fetch|rev-parse|ls-remote|add|commit|push))",
+      "command(regex:git (status|log|diff|show|fetch|rev-parse|ls-remote|ls-tree|ls-files|add|commit|push))",
+      "command(regex:git -C .* (status|log|diff|show|fetch|rev-parse|ls-remote|ls-tree|ls-files|add|commit|push))",
       "command(regex:git worktree list)",
       "command(regex:git -C .* worktree list)",
+      "command(regex:gh (pr|issue|run|repo|release) (view|list|diff|checks|status))",
       "command(gh pr create)",
       "command(belloga)"
     ],
