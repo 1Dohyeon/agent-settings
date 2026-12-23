@@ -58,7 +58,9 @@ else
     cmd=$(json_str command)
 fi
 case $cmd in *push*) ;; *) exit 0 ;; esac
-cwd=$(json_str cwd)
+cwd=
+[ "$mode" = gemini ] && cwd=$(json_str Cwd)
+[ -n "$cwd" ] || cwd=$(json_str cwd)
 [ -n "$cwd" ] || cwd=$PWD
 
 # 토크나이저: 토큰을 한 줄에 하나씩 tokens에 쌓고, ; & | ( ) 자리에는 구분자($ph) 줄을 넣는다.
