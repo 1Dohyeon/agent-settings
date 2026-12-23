@@ -15,7 +15,12 @@
       "command(ls)",
       "command(regex:gh (pr|issue|run|repo|release) (view|list|diff|checks|status))",
       "command(gh pr create)",
-      "command(belloga)"
+      "command(belloga)",
+      "read_file(*)"
+    ],
+    "deny": [
+      "read_file(/Users/dohyeon/Desktop/workspace/my/agent-settings/.env)",
+      "read_file(/Users/dohyeon/Desktop/workspace/my/claude-sync/.env)"
     ],
     "ask": [
       "command(rm -rf)",
