@@ -1,166 +1,170 @@
 # SETTING_GUIDE
 
-Claude가 읽고 그대로 실행하는 세팅 절차. 사용자가 저장소 주소나 이 파일을 가리키며 설치를 요청하면 아래를 순서대로 수행한다.
+Claude Code 또는 Gemini(Antigravity)가 읽고 그대로 실행하는 설치 절차다.
 
-원칙: 경로는 묻고 추측하지 않는다 · 삭제 대신 `mv`로 백업한다 · 남의 심링크는 승인 후 덮어쓴다 · 결과를 보고한다.
+- **핵심 원칙**: 경로는 추측하지 않고 묻는다 · 삭제 대신 `mv`로 백업한다 · 다른 곳을 가리키는 심링크는 승인 후 덮어쓴다 · 저장소에 아직 없는 항목은 건너뛴다 · 마지막에 결과를 보고한다.
+- **경로 개념**: `~/.claude/`와 `~/.gemini/`는 각 도구가 고정으로 읽는 경로다. 이 문서의 `$SYNC`는 **이 기기에 clone된 `agent-settings` 저장소의 절대 경로**를 뜻하는 자리표시자이며, 셸 환경변수가 아니므로 모든 명령에서 실제 경로 문자열로 치환해 실행한다.
+- **셸 주의**: 큰따옴표 안의 `~`는 확장되지 않으므로 명령에는 항상 `$HOME`이나 절대 경로를 쓴다.
+- **원격 실행 시**: URL 내용만 요약해서 실행하지 않는다. 1단계에서 clone한 뒤 로컬 `SETTING_GUIDE.md`를 다시 읽고 2단계부터 진행한다.
 
 ---
 
 ## 연결 대상
 
-| `~/.claude/`                                               | 대상                                           |
-| ---------------------------------------------------------- | ---------------------------------------------- |
-| `agents/` `hooks/` `mods/` `rules/` `skills/` `templates/` | 저장소의 동명 디렉터리                         |
-| `CLAUDE.md` `settings.json`                                | 저장소의 동명 파일                             |
-| `CLAUDE.local.md` `settings.local.json`                    | 저장소의 동명 파일 (gitignore, 3단계에서 생성) |
+### Claude (`~/.claude/`)
 
-`mods/`는 심링크만으로는 로드되지 않는다. `settings.json`의 `env.CLAUDE_CODE_PLUGIN_DIRS`가 부모 폴더 `~/.claude/mods`를 가리켜야 새 세션에서 로드된다.
+| 링크 경로 (`$HOME/.claude/...`) | 원본 (`$SYNC/...`) | 비고 |
+| --- | --- | --- |
+| `CLAUDE.md`, `settings.json` | 동명 파일 | |
+| `agents`, `hooks`, `mods`, `rules`, `skills`, `templates` | 동명 디렉터리 | |
+| `CLAUDE.local.md`, `settings.local.json` | 동명 파일 | gitignore, 3단계에서 생성 |
 
-「연결 대상」에 없는데 `$SYNC` 아래를 가리키는 심링크(예: `commands` `output-styles`)는 끊어져 있어도 지우거나 옮기지 않고 그대로 둔다. 메인 클론에서 체크아웃한 브랜치에 따라 가리키는 폴더가 생기거나 사라지므로, 지금 끊어진 링크도 다른 브랜치를 체크아웃하면 다시 살아난다.
+건드리지 않음: `sessions/`, `projects/`, `plugins/`, `backups/`, `history.jsonl`, `.credentials.json`
 
-건드리지 않음: `sessions/` `projects/` `plugins/` `history.jsonl` `.credentials.json`
+### Gemini / Antigravity (`~/.gemini/`)
+
+| 링크 경로 (`$HOME/.gemini/...`) | 원본 (`$SYNC/...`) | 비고 |
+| --- | --- | --- |
+| `config/GEMINI.md` | `CLAUDE.md` | 공용 진입 지시문 |
+| `config/skills.json` | `gemini/skills.json` | 없을 때만 `config/skills` → `$SYNC/skills`로 폴백 (둘 다 걸지 않음) |
+| `config/rules` | `gemini/rules` | |
+| `config/agents` | `gemini/agents` | |
+| `config/hooks` | `hooks` | `hooks.json`에서 호출하는 공용 훅 스크립트 |
+| `config/hooks.json` | `gemini/hooks.json` | |
+| `config/mcp_config.json` | `gemini/mcp_config.json` | 원본이 있을 때만 |
+| `antigravity-cli/settings.json` | `gemini/settings.json` | CLI 설정 |
+
+건드리지 않음: `antigravity-cli/brain/` 및 인증·캐시·로그 파일
 
 ---
 
-## 0. 저장소 확보
+## 1. 저장소 확보 (`$SYNC` 확정)
 
-fork는 필요 없다. clone된 로컬 저장소만 있으면 된다. 아래 순서로 찾고, 없으면 clone한다.
+fork는 필요 없고 로컬 clone만 있으면 된다. 아래 순서대로 찾고, 후보가 나오면 매번 **검증**을 통과해야 `$SYNC`로 확정한다.
 
-### 0-1. 이미 세팅된 기기인지 확인
-
-```sh
-readlink "$HOME/.claude/CLAUDE.md"
-```
-
-경로가 나오면 그 상위 디렉터리가 후보다. 출력이 없거나 실패하면 0-3으로 간다.
-
-### 0-2. 후보 검증
+**후보 검증 (세 조건 모두 통과 필수)**
 
 ```sh
 git -C "<후보>" rev-parse --show-toplevel
-```
-
-실패하면 `.git`이 없는 것이므로 후보에서 뺀다. 성공하면 그 출력이 저장소 루트다.
-
-```sh
+git -C "<후보>" remote get-url origin
 ls "<루트>/SETTING_GUIDE.md"
 ```
 
-없으면 다른 저장소이므로 후보에서 뺀다. 둘 다 통과하면 그 루트로 확정하고 1단계로 간다. 실패했으면 아직 시도하지 않은 다음 순서로 넘어간다.
+1. git 저장소일 것
+2. `origin` URL에 `agent-settings`가 포함될 것 (`claude-sync` 등 다른 sync 저장소와 구분)
+3. 루트에 `SETTING_GUIDE.md`가 있을 것
 
-### 0-3. 현재 위치 확인
+**탐색 순서**
 
-지금 작업 중인 폴더가 claude-sync일 수 있다. 저장소 폴더에서 Claude를 띄운 경우가 여기 걸린다.
+1. **기존 심링크 확인**:
+   ```sh
+   readlink "$HOME/.claude/CLAUDE.md"
+   readlink "$HOME/.gemini/config/GEMINI.md"
+   ```
+   경로가 나오면 각 상위 디렉터리를 검증한다. 둘 다 통과했는데 서로 다른 경로면 사용자에게 어느 쪽을 쓸지 묻는다.
+2. **현재 작업 폴더 확인**: `git rev-parse --show-toplevel` 결과를 검증한다. 통과하면 그 경로를 쓸지 사용자에게 확인받는다.
+3. **사용자에게 묻기**: 이미 clone해 둔 경로가 있는지 묻고, 있으면 검증한다. 없으면 clone 위치를 확인받는다(권장: `$HOME/agent-settings`). **경로를 추측하지 않는다.**
+4. **clone**:
+   ```sh
+   git clone https://github.com/1Dohyeon/agent-settings.git "<확정 경로>"
+   ```
+   clone 직후 로컬 `SETTING_GUIDE.md`를 다시 읽고 2단계로 간다.
 
-```sh
-git rev-parse --show-toplevel
-```
+---
 
-경로가 나오면 0-2의 `ls`로 검증한다. 통과하면 그 경로를 후보로 제시하고 맞는지 확인받은 뒤 1단계로 간다. 명령이 실패하거나 다른 저장소면 0-4로 간다.
+## 2. 대상 선택과 상태 점검 (읽기 전용)
 
-### 0-4. 사용자에게 묻기
+1. **설치 대상 확정**: 사용자에게 Claude만 / Gemini만 / 둘 다 중 무엇을 세팅할지 확인한다(요청에 이미 명시돼 있으면 그대로 진행).
+2. **원본 존재 확인**: 선택한 대상의 연결 표에서 `$SYNC` 안에 실제로 존재하는 원본만 추린다. 없는 항목은 끊어진 링크를 만들지 않고 건너뛸 목록에 기록한다.
+3. **기존 상태 조회**:
+   ```sh
+   ls -l "$HOME/.claude"                                         # Claude 대상 시
+   ls -l "$HOME/.gemini/config" "$HOME/.gemini/antigravity-cli"  # Gemini 대상 시
+   ```
 
-이미 clone해 둔 claude-sync가 있는지 묻는다. 경로를 받으면 0-2로 돌아가 검증한다.
+| 기존 상태 | 처리 |
+| --- | --- |
+| 없음 | 바로 링크 |
+| `$SYNC` 안의 같은 원본을 가리키는 심링크 | 바로 링크 (변경 없음) |
+| 다른 곳을 가리키는 심링크 (예: `claude-sync`, stow 등) | 원래 타깃을 보고하고 승인받은 뒤 덮어씀. 거절 시 해당 항목만 건너뜀 |
+| 실제 파일·디렉터리 | 삭제하지 않고 백업 폴더로 `mv` 후 링크 |
 
-없다고 하면 clone 위치를 확인받는다. 권장값은 `$HOME/claude-sync`이고, 사용자가 다른 경로를 대면 그것을 쓴다. **경로를 추측해서 진행하지 않는다.**
+백업 대상이나 덮어쓰기 승인 대상이 있으면 **링크 전에 한꺼번에 보고하고 확인받는다.**
 
-### 0-5. clone
-
-```sh
-git clone https://github.com/1Dohyeon/claude-sync.git "$HOME/claude-sync"
-```
-
-**명령에 `~`를 쓰지 않는다.** 큰따옴표 안의 `~`는 홈으로 풀리지 않고 글자 그대로 남는다. `"~/claude-sync"`라고 쓰면 현재 작업 디렉터리 아래에 `./~/claude-sync`가 만들어진다. 에러가 나지 않으므로 그대로 세팅이 끝나 버린다. 명령에는 `$HOME`이나 절대 경로를 쓰고, 사용자에게 말할 때만 `~/claude-sync`로 부른다.
-
-clone 직후에는 clone한 폴더의 `SETTING_GUIDE.md`를 로컬 파일로 다시 읽고 1단계로 진행한다. **원격 URL의 내용을 그대로 읽고 실행하지 않는다.** 요약되면 명령이 뭉개진다. Claude가 원격 정보로 수행하는 것은 이 clone 하나뿐이다.
-
-## 1. 경로 확정
-
-0단계에서 확정한 저장소 루트가 `$SYNC`다.
-
-이후 명령의 `$SYNC`는 Bash 호출마다 실제 경로 문자열로 치환해서 실행한다. 변수는 호출 간 유지되지 않는다.
-
-## 2. 상태 점검 (읽기 전용)
-
-```sh
-ls -l "$HOME/.claude"
-```
-
-| 상태                      | 조치                                                             |
-| ------------------------- | ---------------------------------------------------------------- |
-| 없음                      | 바로 링크                                                        |
-| `$SYNC`를 가리키는 심링크 | 바로 링크 (결과가 실행 전과 같다)                                |
-| 다른 곳을 가리키는 심링크 | 원래 타깃을 보고하고 승인받은 뒤 링크. 거절하면 그 항목만 건너뜀 |
-| 실제 파일·디렉터리        | `mv`로 백업 후 링크                                              |
-
-두 심링크 갈래는 `ls -l` 출력의 `->` 뒤 경로로 가른다. 다른 곳을 가리키는 심링크는 GNU stow나 chezmoi 같은 다른 dotfiles 도구가 관리 중일 수 있다. `ln -sfn`은 그런 링크를 말없이 덮어쓰므로, 덮어쓰기 전에 원래 타깃 경로를 반드시 보고한다. 승인받지 못한 항목만 건너뛰고 나머지는 그대로 진행한다.
-
-백업 대상이나 승인이 필요한 항목이 있으면 링크 전에 한꺼번에 보고한다.
+---
 
 ## 3. 로컬 파일 준비
 
+대상과 저장소 상태에 따라 gitignore된 기기별 파일을 만든다.
+
 ```sh
+# Claude 대상 시
 [ -e "$SYNC/CLAUDE.local.md" ] || : > "$SYNC/CLAUDE.local.md"
 [ -e "$SYNC/settings.local.json" ] || printf '{}\n' > "$SYNC/settings.local.json"
-git -C "$SYNC" check-ignore -v CLAUDE.local.md settings.local.json
+
+# .env.example이 있을 때 (공통)
+[ -e "$SYNC/.env" ] || cp "$SYNC/.env.example" "$SYNC/.env"
 ```
 
-출력이 없으면 `.gitignore`나 파일명이 맞지 않는 것이므로 사용자에게 알린다.
-
-## 4. 링크 생성
-
-2단계에서 백업 대상으로 분류된 항목이 하나도 없으면 이 절을 건너뛰고 바로 링크 명령으로 간다. 있으면 옮기기 전에 이전 백업이 남아 있는지 확인한다.
+존재하는 로컬 파일이 모두 gitignore에 걸려 있는지 확인한다:
 
 ```sh
-ls -d "$HOME/claude-backup"
+git -C "$SYNC" check-ignore -v <확인할 로컬 파일들>
 ```
 
-출력이 있으면 **옮기지 않는다.** `mv`는 목적지에 같은 이름이 있으면 말없이 덮어쓰므로, 그대로 진행하면 이전 백업이 복구할 수 없게 사라진다. `ls -l "$HOME/claude-backup"`으로 안에 무엇이 들어 있는지 보이고, 다른 백업 폴더 이름을 받는다.
+ignore에서 빠진 파일이 있으면 커밋 사고를 막기 위해 사용자에게 알린다. `.env`를 이번에 새로 만들었으면 `.env.example`의 항목과 기본값을 보이고 이 기기에서 쓸 경로를 하나씩 물어 채운다(**추측 금지**). 이미 있던 `.env`는 고치지 않고 현재 값만 보고한다.
 
-여기서 멈추는 것은 백업 대상 항목뿐이다. 세팅 전체를 중단하지 않고, 나머지 항목은 그대로 링크한다. 다만 백업하지 못한 항목은 링크도 걸지 않는다. `ln -sfn`이 원본 파일을 덮어쓰기 때문이다.
+---
+
+## 4. 백업과 심링크 생성
+
+### 백업 (2단계에서 백업 대상이 있을 때만)
+
+백업 폴더는 런타임 폴더와 섞이지 않도록 바깥에 둔다: Claude는 `$HOME/claude-backup`, Gemini는 `$HOME/gemini-backup`.
 
 ```sh
+ls -d "$HOME/claude-backup" "$HOME/gemini-backup"
+```
+
+이미 존재하는 백업 폴더에는 **절대 옮기지 않는다**(`mv`가 이전 백업을 덮어씀). 안의 목록을 보여 주고 다른 백업 폴더 이름을 받는다. 백업하지 못한 항목은 링크도 걸지 않는다.
+
+```sh
+# Claude 백업
 mkdir -p "$HOME/claude-backup"
 mv "$HOME/.claude/<이름>" "$HOME/claude-backup/"
+
+# Gemini 백업 (하위 경로 유지: config/, antigravity-cli/)
+mkdir -p "$HOME/gemini-backup/config" "$HOME/gemini-backup/antigravity-cli"
+mv "$HOME/.gemini/<하위경로>" "$HOME/gemini-backup/<하위경로>"
 ```
 
-백업 폴더를 `~/.claude` 바깥에 두는 이유는 이름이 겹치기 때문이다. `~/.claude/backups/`는 Claude Code가 `.claude.json`을 자동 백업할 때 쓰는 런타임 폴더라서, 사용자의 옛 설정을 그 안에 넣으면 런타임 백업과 섞여 구분이 흐려진다.
+### 대상 폴더 준비
 
-2단계에서 건너뛰기로 한 항목이 있으면, 아래 링크 명령 중 그 항목에 해당하는 줄은 실행하지 않는다.
-
-### Windows: 링크 전에 권한부터 확인
-
-권한 없으면 `ln -s`가 에러 없이 복사본을 만든다:
+선택한 대상에 해당하는 폴더만 만든다.
 
 ```sh
-MSYS=winsymlinks:nativestrict ln -sfn "$SYNC/README.md" "$HOME/.claude/_symlink_test"
-stat "$HOME/.claude/_symlink_test"
+mkdir -p "$HOME/.claude"
+mkdir -p "$HOME/.gemini/config" "$HOME/.gemini/antigravity-cli"
 ```
 
-`symbolic link`가 아니면 중단하고 안내(Claude가 직접 못 켬): 설정 → 개인정보 및 보안 → 개발자용 → 개발자 모드. 켠 뒤 재확인.
+### Windows 심링크 권한 확인 (Windows만)
+
+권한이 없으면 `ln -s`가 에러 없이 복사본을 만든다. 먼저 확인한다:
 
 ```sh
-rm -f "$HOME/.claude/_symlink_test"
+MSYS=winsymlinks:nativestrict ln -sfn "$SYNC/README.md" "$SYNC/_symlink_test"
+stat "$SYNC/_symlink_test"
+rm -f "$SYNC/_symlink_test"
 ```
 
-통과하면 개별 명령 10개 실행:
+`symbolic link`가 아니면 중단하고 **설정 → 개인정보 및 보안 → 개발자용 → 개발자 모드** 활성화를 안내한다. 통과하면 아래 링크 명령 앞에 `MSYS=winsymlinks:nativestrict`를 붙여 실행한다.
+
+### 심링크 생성
+
+2단계에서 추린 **원본이 존재하고 건너뛰지 않기로 한 항목만** 실행한다.
 
 ```sh
-MSYS=winsymlinks:nativestrict ln -sfn "$SYNC/agents" "$HOME/.claude/agents"
-MSYS=winsymlinks:nativestrict ln -sfn "$SYNC/hooks" "$HOME/.claude/hooks"
-MSYS=winsymlinks:nativestrict ln -sfn "$SYNC/mods" "$HOME/.claude/mods"
-MSYS=winsymlinks:nativestrict ln -sfn "$SYNC/rules" "$HOME/.claude/rules"
-MSYS=winsymlinks:nativestrict ln -sfn "$SYNC/skills" "$HOME/.claude/skills"
-MSYS=winsymlinks:nativestrict ln -sfn "$SYNC/templates" "$HOME/.claude/templates"
-MSYS=winsymlinks:nativestrict ln -sfn "$SYNC/CLAUDE.md" "$HOME/.claude/CLAUDE.md"
-MSYS=winsymlinks:nativestrict ln -sfn "$SYNC/settings.json" "$HOME/.claude/settings.json"
-MSYS=winsymlinks:nativestrict ln -sfn "$SYNC/CLAUDE.local.md" "$HOME/.claude/CLAUDE.local.md"
-MSYS=winsymlinks:nativestrict ln -sfn "$SYNC/settings.local.json" "$HOME/.claude/settings.local.json"
-```
-
-### macOS · Linux: 바로 실행
-
-```sh
+# Claude
 ln -sfn "$SYNC/agents" "$HOME/.claude/agents"
 ln -sfn "$SYNC/hooks" "$HOME/.claude/hooks"
 ln -sfn "$SYNC/mods" "$HOME/.claude/mods"
@@ -171,35 +175,43 @@ ln -sfn "$SYNC/CLAUDE.md" "$HOME/.claude/CLAUDE.md"
 ln -sfn "$SYNC/settings.json" "$HOME/.claude/settings.json"
 ln -sfn "$SYNC/CLAUDE.local.md" "$HOME/.claude/CLAUDE.local.md"
 ln -sfn "$SYNC/settings.local.json" "$HOME/.claude/settings.local.json"
+
+# Gemini / Antigravity
+ln -sfn "$SYNC/CLAUDE.md" "$HOME/.gemini/config/GEMINI.md"
+# skills.json이 있으면 skills.json을, 없고 skills/만 있으면 config/skills를 링크 (택1)
+ln -sfn "$SYNC/gemini/skills.json" "$HOME/.gemini/config/skills.json"
+# (폴백) ln -sfn "$SYNC/skills" "$HOME/.gemini/config/skills"
+ln -sfn "$SYNC/gemini/rules" "$HOME/.gemini/config/rules"
+ln -sfn "$SYNC/gemini/agents" "$HOME/.gemini/config/agents"
+ln -sfn "$SYNC/hooks" "$HOME/.gemini/config/hooks"
+ln -sfn "$SYNC/gemini/hooks.json" "$HOME/.gemini/config/hooks.json"
+ln -sfn "$SYNC/gemini/mcp_config.json" "$HOME/.gemini/config/mcp_config.json"
+ln -sfn "$SYNC/gemini/settings.json" "$HOME/.gemini/antigravity-cli/settings.json"
 ```
-
-## 5. 검증
-
-```sh
-ls -l "$HOME/.claude"
-```
-
-「연결 대상」의 10개 항목이 모두 `->` 화살표로 보여야 한다. 2단계에서 건너뛰기로 한 항목이 있으면 그 개수만큼 빠진다. `backups/` `cache/` `sessions/` 같은 런타임 항목이 함께 찍히는 것은 정상이며, 세는 대상이 아니다. Windows에서 화살표 없이 일반 파일/디렉터리면 4단계 권한 확인부터 재실행.
-
-```sh
-find "$HOME/.claude" -maxdepth 1 -type l -exec test ! -e {} \; -print
-```
-
-끊어진 링크 목록이다. 「연결 대상」의 10개 항목이 여기 나오면 안 된다. 그 밖의 항목은 `readlink "$HOME/.claude/<이름>"`으로 대상을 보고, `$SYNC` 아래를 가리키면 다른 브랜치용 링크이므로 정상이다. 지우거나 옮기지 않는다.
-
-## 6. 보고
-
-- 연결된 링크 목록
-- 백업 발생 시: `~/claude-backup/` 경로와 옮긴 항목 목록. **삭제한 것이 아니라 옮긴 것**이며, 되돌리려면 `mv "$HOME/claude-backup/<이름>" "$HOME/.claude/"`로 제자리에 놓으면 된다고 안내
-- 심링크를 덮어쓴 항목이 있으면: 이름과 원래 가리키던 경로. 되돌리려면 `ln -sfn "<원래 타깃>" "$HOME/.claude/<이름>"`
-- 건너뛴 항목이 있으면: 이름과 건너뛴 이유
-- 남은 수동 조치 중 해당 항목
-- 새 세션부터 `CLAUDE.md`·`settings.json` 적용됨(재시작 필요) 안내
 
 ---
 
-## 남은 수동 조치
+## 5. 검증과 보고
 
-- 4단계 시점 승인 프롬프트는 정상 (settings.json 연결 전이라 allowlist 없음)
-- `deny`로 명령이 막히면 우회하지 말고 중단, 안내: `mv ~/.claude/settings.json ~/.claude/settings.json.before-sync`
-- `git clean -dfx`는 `CLAUDE.local.md`·`settings.local.json`을 지움
+### 검증
+
+```sh
+# Claude 대상 시
+ls -l "$HOME/.claude"
+find "$HOME/.claude" -maxdepth 1 -type l -exec test ! -e {} \; -print
+
+# Gemini 대상 시
+ls -l "$HOME/.gemini/config" "$HOME/.gemini/antigravity-cli"
+find "$HOME/.gemini/config" "$HOME/.gemini/antigravity-cli" -maxdepth 1 -type l -exec test ! -e {} \; -print
+```
+
+- 방금 링크한 항목이 모두 `->`로 보이고 끊어진 링크 목록에 나오지 않아야 한다.
+- 연결 표에 없는데 `$SYNC` 아래를 가리키는 기존 끊어진 링크는 다른 브랜치용일 수 있으므로 지우거나 옮기지 않고 그대로 둔다.
+
+### 보고
+
+- 확정한 `$SYNC` 경로와 대상별 연결된 링크 목록
+- 백업 발생 시: 백업 폴더 경로, 옮긴 항목, 원복 명령(`mv`)
+- 덮어쓴 기존 심링크가 있으면: 항목, 원래 타깃, 원복 명령(`ln -sfn`)
+- 건너뛴 항목(원본 미존재 / 승인 거절)과 이유
+- 새 세션부터 설정이 반영되므로 재시작 필요 안내 (Gemini는 `/mcp`로 MCP 상태 확인)

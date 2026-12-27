@@ -1,0 +1,61 @@
+{
+  "agentMode": "auto",
+  "enableTerminalSandbox": true,
+  "permissions": {
+    "allow": [
+      "command(regex:git (status|log|diff|show|fetch|rev-parse|ls-remote|ls-tree|ls-files|add|commit|push))",
+      "command(regex:git -C .* (status|log|diff|show|fetch|rev-parse|ls-remote|ls-tree|ls-files|add|commit|push))",
+      "command(regex:git worktree list)",
+      "command(regex:git -C .* worktree list)",
+      "command(echo)",
+      "command(grep)",
+      "command(head)",
+      "command(tail)",
+      "command(wc)",
+      "command(ls)",
+      "command(regex:gh (pr|issue|run|repo|release) (view|list|diff|checks|status))",
+      "command(gh pr create)",
+      "command(belloga)",
+      "command(regex:(?i)[\\t\\x20]*bell(?:oga)?(?:\\.cmd|\\.exe)?(?:[\\t\\x20]+(?:\"(?:(?:[^\"$`&|<>^“”„]|\\$[^({\"`&|<>^“”„])*\\$?|(?:[^\"$`“”„]|\\$[^({\"`“”„])*[\\t\\x20](?:[^\"$`“”„]|\\$[^({\"`“”„])*\\$?)\"|'(?:[^'\"&|<>^‘’‚‛]*|[^'\\\"‘’‚‛]*[\\t\\x20][^'\\\"‘’‚‛]*)'|2>&1|[^\\t\\x20;&|<>(){}`\"\\x27#@%\\r\\n‘’‚‛“”„]+)?)*)",
+      "command(regex:(?i)[\t ]*(?:(?:Get-ChildItem|Get-Content|Get-Item|Select-String|Select-Object|Where-Object|Sort-Object|Measure-Object|Test-Path|Set-Content|Add-Content|Out-File|New-Item|Copy-Item|Move-Item|Rename-Item)(?:[\\t\\x20]+(?:[^{}();&|`\"\\x27\\r\\n]|\"(?:[^\"$`]|\\$[^(\"`])*\\$?\"|'[^']*'|\\{[\\t\\x20]*(?:!|-not[\\t\\x20]+)?\\$_(?:[^{}();&|`\"\\x27\\r\\n]|\"(?:[^\"$`]|\\$[^(\"`])*\\$?\"|'[^']*')*\\}|2>&1)*)?|git(?:[\\t\\x20]+-C[\\t\\x20]+(?:\"(?:[^\"$`]|\\$[^(\"`])*\\$?\"|'[^']*'|[^\\t\\x20\"\\x27();&|`{}]+))?[\\t\\x20]+(?:(?:status|log|diff|show|fetch|rev-parse|ls-remote|ls-tree|ls-files|worktree[\\t\\x20]+list)(?:[\\t\\x20]+(?:[^{}();&|`\"\\x27\\r\\n]|\"(?:[^\"$`]|\\$[^(\"`])*\\$?\"|'[^']*'|\\{[\\t\\x20]*(?:!|-not[\\t\\x20]+)?\\$_(?:[^{}();&|`\"\\x27\\r\\n]|\"(?:[^\"$`]|\\$[^(\"`])*\\$?\"|'[^']*')*\\}|2>&1)*)?|branch(?:[\\t\\x20]+(?:--show-current|--all|--remotes|--list|--verbose|-a|-r|-v|-vv|(?:--contains|--merged|--no-merged)(?:[\\t\\x20]+[\\w./~^-]+)?))*(?:[\\t\\x20]+2>&1)?|remote(?:[\\t\\x20]+(?:-v|--verbose)|[\\t\\x20]+(?:show|get-url)(?:[\\t\\x20]+[\\w./-]+)+)?(?:[\\t\\x20]+2>&1)?))(?:[\\t\\x20]*[|;][\\t\\x20]*(?:(?:Get-ChildItem|Get-Content|Get-Item|Select-String|Select-Object|Where-Object|Sort-Object|Measure-Object|Test-Path|Set-Content|Add-Content|Out-File|New-Item|Copy-Item|Move-Item|Rename-Item)(?:[\\t\\x20]+(?:[^{}();&|`\"\\x27\\r\\n]|\"(?:[^\"$`]|\\$[^(\"`])*\\$?\"|'[^']*'|\\{[\\t\\x20]*(?:!|-not[\\t\\x20]+)?\\$_(?:[^{}();&|`\"\\x27\\r\\n]|\"(?:[^\"$`]|\\$[^(\"`])*\\$?\"|'[^']*')*\\}|2>&1)*)?|git(?:[\\t\\x20]+-C[\\t\\x20]+(?:\"(?:[^\"$`]|\\$[^(\"`])*\\$?\"|'[^']*'|[^\\t\\x20\"\\x27();&|`{}]+))?[\\t\\x20]+(?:(?:status|log|diff|show|fetch|rev-parse|ls-remote|ls-tree|ls-files|worktree[\\t\\x20]+list)(?:[\\t\\x20]+(?:[^{}();&|`\"\\x27\\r\\n]|\"(?:[^\"$`]|\\$[^(\"`])*\\$?\"|'[^']*'|\\{[\\t\\x20]*(?:!|-not[\\t\\x20]+)?\\$_(?:[^{}();&|`\"\\x27\\r\\n]|\"(?:[^\"$`]|\\$[^(\"`])*\\$?\"|'[^']*')*\\}|2>&1)*)?|branch(?:[\\t\\x20]+(?:--show-current|--all|--remotes|--list|--verbose|-a|-r|-v|-vv|(?:--contains|--merged|--no-merged)(?:[\\t\\x20]+[\\w./~^-]+)?))*(?:[\\t\\x20]+2>&1)?|remote(?:[\\t\\x20]+(?:-v|--verbose)|[\\t\\x20]+(?:show|get-url)(?:[\\t\\x20]+[\\w./-]+)+)?(?:[\\t\\x20]+2>&1)?)))*[\\t\\x20]*;?[\\t\\x20]*)",
+      "read_file(*)",
+      "write_file(*)"
+    ],
+    "deny": [
+      "read_file(/Users/dohyeon/Desktop/workspace/my/agent-settings/.env)",
+      "read_file(/Users/dohyeon/Desktop/workspace/my/claude-sync/.env)"
+    ],
+    "ask": [
+      "command(rm -rf)",
+      "command(sudo)",
+      "command(regex:(?is).*(?:^|[^\\w.-])(?:Remove-Item|Remove-ItemProperty|Clear-Content|rm|del|erase|rmdir|rd|ri)(?:\\.exe)?(?:$|[^\\w.-]).*)",
+      "command(regex:(?is).*(?:\\.|::)Delete\\s*\\(.*)",
+      "command(regex:(?is).*\\bgit(?:\\.exe)?\\s(?:.*\\s)?(?:clean(?:$|[\\s;|&)}\"\\x27])|reset\\s(?:.*\\s)?--hard|branch\\s(?:.*\\s)?(?:-[a-z]*d[a-z]*(?:$|[\\s;|&)}\"\\x27])|--delete)|worktree\\s+remove|push\\s(?:.*\\s)?(?:-[a-z]*[fd][a-z]*(?:$|[\\s;|&)}\"\\x27])|--force|--delete|--mirror|--prune|[+:]\\S)).*)",
+      "command(regex:git push (-f|-d|--force.*|--delete|--mirror|--prune|[+:].*))",
+      "command(regex:git push .* (-f|-d|--force.*|--delete|--mirror|--prune|[+:].*))",
+      "command(regex:git -C .* push (-f|-d|--force.*|--delete|--mirror|--prune|[+:].*))",
+      "command(regex:git -C .* push .* (-f|-d|--force.*|--delete|--mirror|--prune|[+:].*))"
+    ]
+  },
+  "trustedWorkspaces": [
+    "/Users/dohyeon/agy-first",
+    "/private/tmp/agyspike.5qp6O7/wsA",
+    "/private/tmp/agyspike.FDlDNh/wsA",
+    "/private/tmp/agyclose 닫기/ws A",
+    "/private/tmp/agyclose 닫기/ws B",
+    "/private/tmp/agyclose 닫기/e2e/run GR3dQl/mate/시험이",
+    "/private/tmp/agyclose 닫기/e2e/run prUmOK/mate/시험이",
+    "/private/tmp/agyquit 종료/ws",
+    "/private/tmp/agyquit 종료/e2e/run KCKqFJ/mate/quitter",
+    "/Users/dohyeon/.belloga-dev/mate/gemcheck",
+    "/private/tmp/agyh.cJdpAs/mate/Tester",
+    "/private/tmp/agyh.S5ZdjE/mate/Tester",
+    "/private/tmp/agyh.NlmPfA/mate/Tester",
+    "/private/tmp/agyh.qjdmmN/mate/Tester",
+    "/private/tmp/agyh.8SjjfP/mate/Tester",
+    "/private/tmp/agyh.fZbot8/mate/Tester",
+    "/Users/dohyeon/.belloga/mate/집돌이",
+    "/Users/dohyeon/.belloga/mate/잼미니",
+    "/private/tmp/agyquota.1kkwVY/ws"
+  ]
+}

@@ -5,10 +5,21 @@
 #   - 페이지 멘션(url="https://...")·날짜 멘션과 본문에 쓴 "@" 글자는 알림이 가지 않으므로 통과시킨다.
 # 툴 입력은 훅 JSON 안의 문자열이라 파싱하지 않고 태그 이름과 mention의 url 앞부분만 찾는다. 멘션이 없으면 아무것도 출력하지 않고 통과한다.
 
+mode=claude
+if [ "${1:-}" = "--gemini" ]; then
+    mode=gemini
+fi
+
 input=$({ command -p cat 2>/dev/null || cat; } 2>/dev/null)
 
 if printf '%s' "$input" | grep -q -E 'mention-user|mention-group|mention url=\\?"(user|group)://'; then
-    printf '%s' '{"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"deny","permissionDecisionReason":"Notion에는 사람 멘션(mention-user·mention-group, url이 user:// 또는 group://인 mention 태그)을 넣지 않습니다. 멘션을 빼고 이름이 필요하면 평문으로 써서 다시 호출하세요."}}'
+    if [ "$mode" = "gemini" ]; then
+        printf '%s' '{"decision":"deny","reason":"Notion에는 사람 멘션(mention-user·mention-group, url이 user:// 또는 group://인 mention 태그)을 넣지 않습니다. 멘션을 빼고 이름이 필요하면 평문으로 써서 다시 호출하세요."}'
+    else
+        printf '%s' '{"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"deny","permissionDecisionReason":"Notion에는 사람 멘션(mention-user·mention-group, url이 user:// 또는 group://인 mention 태그)을 넣지 않습니다. 멘션을 빼고 이름이 필요하면 평문으로 써서 다시 호출하세요."}}'
+    fi
+elif [ "$mode" = "gemini" ]; then
+    printf '{}'
 fi
 
 exit 0

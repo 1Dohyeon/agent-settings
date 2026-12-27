@@ -1,51 +1,58 @@
-# claude-sync
+# agent-settings
 
-Claude Code 개인 설정을 관리하고, `~/.claude/`에 심링크로 연결해 쓰는 저장소입니다.
+Claude Code(`~/.claude/`)와 Gemini / Antigravity(`~/.gemini/`)의 규칙, 스킬, 에이전트, 훅, 설정을 한 저장소에서 관리하고 심링크로 동기화한다.
 
 ## Install
 
-Claude에게 아래 한 줄을 그대로 전달합니다.
+Claude 또는 Gemini(Antigravity)에게 아래 한 줄을 그대로 전달한다.
 
 ```
-https://github.com/1Dohyeon/claude-sync 읽고 설치해줘
+https://github.com/1Dohyeon/agent-settings 읽고 설치해줘
 ```
 
-설치 절차는 Claude가 [SETTING_GUIDE.md](SETTING_GUIDE.md)를 따라 진행합니다.
+설치 절차는 에이전트가 [SETTING_GUIDE.md](SETTING_GUIDE.md)를 따라 진행한다.
 
+## 구조
 
+공용 원본을 한 벌 두고, 스키마가 다른 항목만 `gemini/` 어댑터로 분리한다.
 
-## Symlink `~/.claude/`
-
-```s
-~/.claude/                                                    # 실제 폴더
-├── agents/ hooks/ rules/ skills/ templates/                  # → claude-sync로 심링크
-├── CLAUDE.md  settings.json                                  # → claude-sync로 심링크
-├── CLAUDE.local.md  settings.local.json                      # → claude-sync로 심링크 (gitignore 대상)
-└── sessions/ projects/ plugins/ history.jsonl ...            # Claude Code 런타임, git이 모름
+```text
+agent-settings
+├── CLAUDE.md           # 항상 로드되는 최소 지시 (Claude: CLAUDE.md, Gemini: GEMINI.md)
+├── settings.json       # Claude 권한과 훅 등록
+├── .env.example        # 기기별 경로 값의 기본값 (.env로 복사해 이 기기 값을 적음)
+├── SETTING_GUIDE.md    # Claude / Gemini 설치 절차
+├── rules/              # Claude 작업 규칙 원본
+├── skills/             # 공용 진입점 스킬과 도구 스킬
+├── agents/             # Claude 서브에이전트 원본
+├── hooks/              # 훅 스크립트 (Claude / Gemini 입출력 분기)
+├── templates/          # 공용 계획 문서 틀
+├── mods/               # Claude 전용 화면 mod
+├── ci/                 # PR 멘션 리뷰 CI의 스크립트, 지시, 설명
+├── .github/workflows/  # PR 멘션 리뷰 워크플로 (재사용 워크플로와 호출 파일)
+├── scripts/
+│   └── build-gemini.py # rules/, agents/ 원본에서 gemini/ 어댑터 자동 생성
+└── gemini/             # Gemini(Antigravity) 어댑터
+    ├── settings.json   # ~/.gemini/antigravity-cli/settings.json
+    ├── hooks.json      # ~/.gemini/config/hooks.json (hooks/를 --gemini 모드로 호출)
+    ├── mcp_config.json # ~/.gemini/config/mcp_config.json (선택)
+    ├── rules/          # frontmatter 변환된 규칙 → ~/.gemini/config/rules
+    └── agents/         # frontmatter 변환된 에이전트 → ~/.gemini/config/agents
 ```
 
-기기 전용 오버라이드 2개(`CLAUDE.local.md`, `settings.local.json`)도 저장소를 거쳐 연결하지만, gitignore 대상이라 **내용은 커밋되지 않습니다.**
-공유되는 것은 "그 자리에 파일이 있다"는 구조뿐이고, 내용은 기기마다 다릅니다.
+## 지원 범위 (Claude vs Gemini / Antigravity)
 
+| 영역 | Claude (`~/.claude/`) | Gemini / Antigravity (`~/.gemini/`) | 비고 |
+| --- | --- | --- | --- |
+| 진입 지시문 | `CLAUDE.md` | `config/GEMINI.md` | 동일 파일 공용 |
+| 스킬 · 템플릿 | `skills/`, `templates/` | `config/skills/` (또는 `config/skills.json`) | Claude 전용 스킬 전처리(`!`...``) 제외 |
+| 규칙 | `rules/` (`paths:`) | `config/rules/` (`trigger` / `globs`) | 본문 공용, `scripts/build-gemini.py`로 변환 |
+| 서브에이전트 | `agents/` | `config/agents/` | 본문 공용, `scripts/build-gemini.py`로 변환 |
+| 훅 (`SessionStart`, `PreToolUse`) | `settings.json`, `hooks/` | `config/hooks.json`, `config/hooks/` | `hooks/*.sh --gemini` 입출력 분기 |
+| CLI 설정 · 권한 | `settings.json` | `antigravity-cli/settings.json` | 권한 문법 분리 관리 |
+| `SessionEnd` 자동 저장 | 지원 | 미지원 | `/save-docs` 수동 실행으로 대체 |
+| 화면 mod (`mods/`) | 지원 | 미지원 | Claude 전용 |
 
-> [!CAUTION]
-> 단, gitignore 대상이므로 `git clean -dfx`를 실행하면 이 두 파일은 지워집니다.
+## 참고
 
-## Structure
-
-```s
-claude-sync/               # 설정 저장소
-├── rules/                 # 항상 적용되는 규율 (세션 시작 시 자동 로드)
-├── skills/                # 상황별 절차 (필요할 때만 로드, `/이름`으로 직접 호출)
-├── templates/             # 문서 작성 시 참고할 템플릿
-├── hooks/                 # settings.json에 등록된 훅 스크립트
-├── agents/                # 커스텀 서브에이전트 정의
-├── CLAUDE.md              # Claude 응답·행동 규칙
-├── settings.json          # Claude Code 앱 설정: 테마·권한·훅 등록 등
-├── CLAUDE.local.md        # 기기 전용 규칙      ┐ gitignore: 커밋 안 됨,
-├── settings.local.json    # 기기 전용 앱 설정   ┘ 기기마다 내용이 다름
-├── SETTING_GUIDE.md       # Claude가 읽고 실행하는 세팅 절차 (심링크 대상 아님)
-└── README.md              # 이 문서 (심링크 대상 아님)
-```
-
-Claude는 세션을 시작할 때 [`CLAUDE.md`](CLAUDE.md), [`rules/`](rules/) 등을 컨텍스트에 주입합니다. 따라서 어떤 작업에서든 공통으로 지켜야 하는 규칙은 `rules/`에 담습니다. 그 외에 작업 종류가 갈리는 경우(개발이면 개발, 리서치면 리서치 등)에는 [`skills/`](skills/)를 활용하도록 `CLAUDE.md`에서 라우팅합니다.
+- **v1.0**: Claude Code 전용 설정만 제공하며, 이 저장소의 [v1.0 브랜치](https://github.com/1Dohyeon/agent-settings/tree/v1.0)에서 확인할 수 있다.

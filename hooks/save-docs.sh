@@ -2,7 +2,8 @@
 # plans/(계획 문서)와 worklog/(작업 일기)가 git 저장소면 각각의 "현재 상태"를 스냅샷 커밋/푸시한다.
 #   - SessionEnd 훅으로 자동 실행
 #   - /save-docs 스킬로 수동 실행
-#   - 인자로 plans 또는 worklog를 주면 그 저장소만 저장한다(worklog.sh가 일기를 쓴 뒤 worklog만 저장할 때).
+#   - 인자로 plans 또는 worklog를 주면 그 저장소만 저장한다.
+# 저장소 위치는 저장소 루트 .env(없으면 .env.example)의 PLANS_PATH, WORKLOG_PATH 값을 environment-path.sh로 읽는다.
 # 목적: 문서 유실 방지 + 크로스머신 이어작업.
 # 원칙(반드시 지킴): 변경 없으면 통과 / 오프라인·충돌·에러여도 세션을 절대 막지 않음.
 
@@ -17,7 +18,7 @@ save_repo() {
     # git 저장소가 아니면(이 기기에 미클론 등) 조용히 통과.
     # worktree면 .git이 파일이므로 -e로 검사한다.
     if [ ! -e "$dir/.git" ]; then
-        echo "$name: git 저장소가 아님 — 통과"
+        echo "$name: git 저장소가 아님 - 통과"
         return 0
     fi
 
@@ -27,7 +28,7 @@ save_repo() {
     if [ -z "$changes" ]; then
         ahead=$(git -C "$dir" rev-list --count '@{u}..HEAD' 2>/dev/null || echo 0)
         if [ "$ahead" -eq 0 ]; then
-            echo "$name: 변경 없음 — 통과"
+            echo "$name: 변경 없음 - 통과"
             return 0
         fi
         echo "$name: 변경 없음, 푸시하지 못한 커밋 $ahead개"
@@ -44,7 +45,7 @@ save_repo() {
     deleted=$(git -C "$dir" diff --cached -M --diff-filter=D --name-only 2>/dev/null | wc -l)
     if [ "$tracked" -gt 0 ] && [ $((deleted * 2)) -gt "$tracked" ]; then
         git -C "$dir" reset -q >/dev/null 2>&1 || :
-        echo "$name: 추적 파일 $tracked개 중 $deleted개 삭제 — 비정상으로 보고 커밋 안 함"
+        echo "$name: 추적 파일 $tracked개 중 $deleted개 삭제 - 비정상으로 보고 커밋 안 함"
         return 0
     fi
 
@@ -52,9 +53,9 @@ save_repo() {
     msg="chore: auto-save $stamp"
 
     if git -C "$dir" commit -m "$msg" >/dev/null 2>&1; then
-        echo "$name: 커밋 — $msg"
+        echo "$name: 커밋 - $msg"
     else
-        echo "$name: 커밋 실패 — 통과(세션엔 영향 없음)"
+        echo "$name: 커밋 실패 - 통과(세션엔 영향 없음)"
         return 0
     fi
 
@@ -77,7 +78,7 @@ push_repo() {
     if run_limited git -C "$dir" push; then
         echo "$name: push 완료"
     else
-        echo "$name: push 실패/시간초과(오프라인·충돌) — 로컬 커밋만, 다음에 수동 pull/push"
+        echo "$name: push 실패/시간초과(오프라인·충돌) - 로컬 커밋만, 다음에 수동 pull/push"
     fi
     return 0
 }
