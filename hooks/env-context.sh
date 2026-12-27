@@ -27,12 +27,13 @@ windows_path() {
 plans=$(windows_path "$(environment_path PLANS_PATH "$HOME/plans")")
 worktrees=$(windows_path "$(environment_path WORKTREES_PATH "$HOME/worktrees")")
 worklog=$(windows_path "$(environment_path WORKLOG_PATH "$HOME/worklog")")
+ffc=$(windows_path "$(environment_path FFC_PATH "$HOME/ffc")")
 
 # 값이 어디서 왔는지: .env가 없으면 안내를 붙이고, .env에 없거나 빈 키는 이름을 모은다.
 hint=""
 if [ -f "$repo_root/.env" ]; then
     missing=""
-    for key in PLANS_PATH WORKTREES_PATH WORKLOG_PATH; do
+    for key in PLANS_PATH WORKTREES_PATH WORKLOG_PATH FFC_PATH; do
         if [ -z "$(environment_read "$key" "$repo_root/.env")" ]; then
             missing="${missing:+$missing, }$key"
         fi
@@ -58,10 +59,11 @@ if [ -n "$CLAUDE_ENV_FILE" ]; then
         export_line PLANS_PATH "$plans"
         export_line WORKTREES_PATH "$worktrees"
         export_line WORKLOG_PATH "$worklog"
+        export_line FFC_PATH "$ffc"
     } 2>/dev/null >> "$CLAUDE_ENV_FILE" || :
 fi
 
-msg="agent-settings 경로 값($source_note): PLANS_PATH=$plans, WORKTREES_PATH=$worktrees, WORKLOG_PATH=$worklog$hint"
+msg="agent-settings 경로 값($source_note): PLANS_PATH=$plans, WORKTREES_PATH=$worktrees, WORKLOG_PATH=$worklog, FFC_PATH=$ffc$hint"
 
 if [ "$mode" = "gemini" ]; then
     escaped=$(printf '%s' "$msg" | sed 's/\\/\\\\/g; s/"/\\"/g')
