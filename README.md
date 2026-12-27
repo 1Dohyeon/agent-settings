@@ -28,6 +28,8 @@ agent-settings
 ├── hooks/              # 훅 스크립트 (Claude / Gemini 입출력 분기)
 ├── templates/          # 공용 계획 문서 틀
 ├── mods/               # Claude 전용 화면 mod
+├── ci/                 # PR 멘션 리뷰 CI의 스크립트, 지시, 설명
+├── .github/workflows/  # PR 멘션 리뷰 워크플로 (재사용 워크플로와 호출 파일)
 ├── scripts/
 │   └── build-gemini.py # rules/, agents/ 원본에서 gemini/ 어댑터 자동 생성
 └── gemini/             # Gemini(Antigravity) 어댑터
