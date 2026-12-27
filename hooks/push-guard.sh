@@ -8,6 +8,13 @@
 # jq 없이 sh, sed, git만 쓴다. 명령 문자열은 따옴표와 백슬래시만 처리하는 간이 토크나이저로 나눈다.
 # 문제가 없으면 아무것도 출력하지 않고 통과한다.
 
+mode=claude
+decided=0
+if [ "${1:-}" = "--gemini" ]; then
+    mode=gemini
+    trap '[ "$decided" = 0 ] && printf "{}"' EXIT
+fi
+
 input=$({ command -p cat 2>/dev/null || cat; } 2>/dev/null)
 
 case $input in *push*) ;; *) exit 0 ;; esac
@@ -29,7 +36,12 @@ json_esc() {
 }
 
 decide() {
-    printf '{"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"%s","permissionDecisionReason":"%s"}}' "$1" "$(json_esc "$2")"
+    decided=1
+    if [ "$mode" = "gemini" ]; then
+        printf '{"decision":"%s","reason":"%s"}' "$1" "$(json_esc "$2")"
+    else
+        printf '{"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"%s","permissionDecisionReason":"%s"}}' "$1" "$(json_esc "$2")"
+    fi
     exit 0
 }
 
@@ -37,7 +49,11 @@ ask() {
     decide ask "$1"
 }
 
-cmd=$(json_str command)
+if [ "$mode" = "gemini" ]; then
+    cmd=$(json_str CommandLine)
+else
+    cmd=$(json_str command)
+fi
 case $cmd in *push*) ;; *) exit 0 ;; esac
 cwd=$(json_str cwd)
 [ -n "$cwd" ] || cwd=$PWD

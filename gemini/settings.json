@@ -1,0 +1,10 @@
+{
+  "permissions": {
+    "allow": [
+      "command(git add)",
+      "command(git commit)",
+      "command(git push)",
+      "command(gh pr create)"
+    ]
+  }
+}

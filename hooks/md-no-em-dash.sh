@@ -5,7 +5,29 @@
 #   - 훅 입력 JSON에는 엠대시가 원문 그대로 오거나 —로 이스케이프되어 올 수 있어 둘 다 찾는다.
 # JSON을 파싱하지 않는다. old_string 값을 지운 나머지에서 찾는다. 문제가 없으면 아무것도 출력하지 않고 통과한다.
 
+mode=claude
+if [ "${1:-}" = "--gemini" ]; then
+    mode=gemini
+fi
+
 input=$({ command -p cat 2>/dev/null || cat; } 2>/dev/null)
+
+if [ "$mode" = "gemini" ]; then
+    path=$(printf '%s' "$input" | sed -n -E 's/.*"Path"[[:space:]]*:[[:space:]]*"([^"]*)".*/\1/p')
+    case "$path" in
+        *.md) ;;
+        *) printf '{}'; exit 0 ;;
+    esac
+
+    written=$(printf '%s' "$input" | sed -E 's/"Target"[[:space:]]*:[[:space:]]*"([^"\\]|\\.)*"//g' | sed 's/`[^`]*`//g')
+
+    if printf '%s' "$written" | grep -q -e '—' -e '\\u2014'; then
+        printf '%s' '{"decision":"deny","reason":"md 문서에 엠대시(U+2014)를 쓰지 않습니다. 쉼표, 콜론(:), 괄호, 붙임표(-)로 바꿔 다시 쓰세요. 규칙을 설명하려고 인용할 때만 인라인 코드로 감쌉니다."}'
+    else
+        printf '{}'
+    fi
+    exit 0
+fi
 
 # settings.json의 if 조건이 md 파일만 넘기지만, matcher만으로 불릴 때를 대비해 한 번 더 거른다.
 path=$(printf '%s' "$input" | sed -n 's/.*"file_path":"\([^"]*\)".*/\1/p')

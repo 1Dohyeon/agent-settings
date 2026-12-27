@@ -7,6 +7,10 @@
 # 원칙: 어떤 오류에도 세션을 막지 않는다(항상 exit 0).
 
 # 훅 계약상 stdin으로 JSON이 올 수 있으나 여기선 쓰지 않는다(있으면 소진만).
+mode=claude
+if [ "${1:-}" = "--gemini" ]; then
+    mode=gemini
+fi
 { command -p cat 2>/dev/null || cat; } >/dev/null 2>&1 || :
 
 . "$(dirname "$0")/environment-path.sh" 2>/dev/null || exit 0
@@ -57,5 +61,12 @@ if [ -n "$CLAUDE_ENV_FILE" ]; then
     } 2>/dev/null >> "$CLAUDE_ENV_FILE" || :
 fi
 
-echo "claude-sync 경로 값($source_note): PLANS_PATH=$plans, WORKTREES_PATH=$worktrees, WORKLOG_PATH=$worklog$hint"
+msg="agent-settings 경로 값($source_note): PLANS_PATH=$plans, WORKTREES_PATH=$worktrees, WORKLOG_PATH=$worklog$hint"
+
+if [ "$mode" = "gemini" ]; then
+    escaped=$(printf '%s' "$msg" | sed 's/\\/\\\\/g; s/"/\\"/g')
+    printf '{"injectSteps":[{"systemMessage":{"systemMessage":"%s"}}]}\n' "$escaped"
+else
+    echo "$msg"
+fi
 exit 0

@@ -1,0 +1,43 @@
+{
+  "agent-settings": {
+    "SessionStart": [
+      {
+        "type": "command",
+        "command": "sh ~/.gemini/config/hooks/env-context.sh --gemini",
+        "timeout": 10
+      }
+    ],
+    "PreToolUse": [
+      {
+        "matcher": "edit_file|write_file",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "sh ~/.gemini/config/hooks/md-no-em-dash.sh --gemini",
+            "timeout": 10
+          }
+        ]
+      },
+      {
+        "matcher": "run_command",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "sh ~/.gemini/config/hooks/push-guard.sh --gemini",
+            "timeout": 10
+          }
+        ]
+      },
+      {
+        "matcher": ".*[Nn]otion.*",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "sh ~/.gemini/config/hooks/notion-no-mention.sh --gemini",
+            "timeout": 10
+          }
+        ]
+      }
+    ]
+  }
+}
