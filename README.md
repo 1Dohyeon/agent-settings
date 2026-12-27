@@ -55,4 +55,4 @@ agent-settings
 
 ## 참고
 
-- **v1.0**: Claude Code 전용 설정만 제공하며, [1Dohyeon/claude-sync](https://github.com/1Dohyeon/claude-sync) 저장소에서 확인할 수 있다.
+- **v1.0**: Claude Code 전용 설정만 제공하며, 이 저장소의 [v1.0 브랜치](https://github.com/1Dohyeon/agent-settings/tree/v1.0)에서 확인할 수 있다.
