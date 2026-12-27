@@ -27,7 +27,7 @@ jobs:
         env:
           CLAUDE_SYNC_REF: ${{ inputs.claude_sync_ref }}
         run: |
-          git clone --depth 1 --branch "$CLAUDE_SYNC_REF" https://github.com/1Dohyeon/claude-sync.git "$RUNNER_TEMP/claude-sync"
+          git clone --depth 1 --branch "$CLAUDE_SYNC_REF" https://github.com/1Dohyeon/agent-settings.git "$RUNNER_TEMP/claude-sync"
           sh "$RUNNER_TEMP/claude-sync/ci/load-claude-sync.sh"
           mkdir -p "$RUNNER_TEMP/review"
 

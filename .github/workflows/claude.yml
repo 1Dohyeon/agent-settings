@@ -8,7 +8,7 @@ on:
 
 jobs:
   claude:
-    uses: 1Dohyeon/claude-sync/.github/workflows/claude-mention.yml@main
+    uses: 1Dohyeon/agent-settings/.github/workflows/claude-mention.yml@main
     permissions:
       contents: write
       pull-requests: write
